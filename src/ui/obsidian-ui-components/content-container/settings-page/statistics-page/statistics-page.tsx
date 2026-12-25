@@ -159,8 +159,14 @@ export class StatisticsPage extends SettingsPage {
                 checkDate.setDate(checkDate.getDate() - 1);
             }
 
-            const statsEl = setting.settingEl.createDiv("sr-heatmap-stats");
-            statsEl.innerHTML = `今日刷題: <b>${logs[todayStr] || 0}</b> 張 ｜ 當前連續: <b>${currentStreak}</b> 天 ｜ 最長連續: <b>${longestStreak}</b> 天`;
+            const statsEl = header.createDiv("sr-heatmap-stats");
+            statsEl.appendText("今日: ");
+            statsEl.createEl("b", { text: String(logs[todayStr] || 0) });
+            statsEl.appendText(" 張 ｜ 連續: ");
+            statsEl.createEl("b", { text: String(currentStreak) });
+            statsEl.appendText(" 天 ｜ 最長: ");
+            statsEl.createEl("b", { text: String(longestStreak) });
+            statsEl.appendText(" 天");
 
             const grid = setting.settingEl.createDiv("sr-heatmap-grid");
             const totalWeeks = 26;

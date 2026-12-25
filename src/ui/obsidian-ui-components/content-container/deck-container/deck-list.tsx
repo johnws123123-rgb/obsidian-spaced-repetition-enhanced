@@ -189,7 +189,13 @@ export default class DeckListComponent {
         });
 
         const statsEl = header.createDiv("sr-heatmap-stats");
-        statsEl.innerHTML = `今日: <b>${logs[todayStr] || 0}</b> 張 ｜ 連續: <b>${currentStreak}</b> 天 ｜ 最長: <b>${longestStreak}</b> 天`;
+        statsEl.appendText("今日: ");
+        statsEl.createEl("b", { text: String(logs[todayStr] || 0) });
+        statsEl.appendText(" 張 ｜ 連續: ");
+        statsEl.createEl("b", { text: String(currentStreak) });
+        statsEl.appendText(" 天 ｜ 最長: ");
+        statsEl.createEl("b", { text: String(longestStreak) });
+        statsEl.appendText(" 天");
 
         const grid = this.heatmapContainer.createDiv("sr-heatmap-grid");
         const cursor = new Date(startDate);

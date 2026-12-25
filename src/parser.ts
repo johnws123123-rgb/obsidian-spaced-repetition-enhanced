@@ -94,7 +94,7 @@ export function parse(text: string, options: ParserOptions): ParsedQuestionInfo[
         lastLineNo: number;
 
     const clozecrafter = new ClozeCrafter(options.clozePatterns);
-    const lines: string[] = text.replaceAll("\(\r\\)n", "\n").split("\n");
+    const lines: string[] = text.replace(/\r\n/g, "\n").split("\n");
     for (let i = 0; i < lines.length; i++) {
         const currentLine = lines[i],
             currentTrimmed = lines[i].trim();
