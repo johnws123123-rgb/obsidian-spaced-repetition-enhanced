@@ -492,7 +492,7 @@ export class CommandManager {
                 if (!checking) {
                     void (async () => {
                         try {
-                            const question = cm.sessionData!.currentQuestion!;
+                            const question = cm.sessionData.currentQuestion;
                             const filePath = question.note?.filePath;
                             if (!filePath) return;
                             const tfile = this.plugin.app.vault.getAbstractFileByPath(filePath);

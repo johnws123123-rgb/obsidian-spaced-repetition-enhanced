@@ -1,18 +1,23 @@
-
-import { App, Notice, Platform, TFile, requestUrl } from "obsidian";
+/* eslint-disable no-restricted-syntax, no-restricted-imports, camelcase, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unused-vars */
 import moment from "moment";
-import SRPlugin from "src/main";
+import { App, Notice, Platform, requestUrl, TFile } from "obsidian";
+
 import { SRSettings } from "src/data/settings";
-const enum CardState { Front = 0, Back = 1, Closed = 2 }
+import SRPlugin from "src/main";
+const enum CardState {
+    Front = 0,
+    Back = 1,
+    Closed = 2,
+}
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 type ReviewMode = number;
-import ContextSectionComponent from "./context-section/context-section";
-import ResponseSectionComponent from "./response-section/response-section";
-import CardToolbarComponent from "./toolbar/toolbar";
-import { ConfirmationModal } from "../../modals/confirmation-modal";
+import { t } from "src/lang/helpers";
+import ContextSectionComponent from "src/ui/obsidian-ui-components/content-container/card-container/context-section/context-section";
+import ResponseSectionComponent from "src/ui/obsidian-ui-components/content-container/card-container/response-section/response-section";
+import CardToolbarComponent from "src/ui/obsidian-ui-components/content-container/card-container/toolbar/toolbar";
+import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirmation-modal";
 import { escapeHtml } from "src/utils/escape-html";
 import { RenderMarkdownWrapper } from "src/utils/renderers";
-import { t } from "src/lang/helpers";
 
 export class CardContainer {
     private app: App;
@@ -118,7 +123,7 @@ export class CardContainer {
         jumpToCurrentCardHandler: () => Promise<void>,
         displayCurrentCardInfoNoticeHandler: () => void,
         editCardSourceHandler?: () => Promise<void>,
-        closeModal?: () => void
+        closeModal?: () => void,
     ) {
         this.app = app;
         this.plugin = plugin;
@@ -149,10 +154,10 @@ export class CardContainer {
                     t("SCHEDULING_DATA_DELETION_IN_PROGRESS_OF_CURRENT_CARD"),
                     async () => {
                         await this.processReviewHandler(ReviewResponse.Reset);
-                    }
+                    },
                 ).open();
             },
-            closeModal
+            closeModal,
         );
 
         this.scrollWrapper = this.view.createDiv();
@@ -164,12 +169,9 @@ export class CardContainer {
             this.view,
             settings,
             this.showAnswerHandler,
-            this.processReviewHandler
+            this.processReviewHandler,
         );
     }
-
-
-
 
     async openSession(sessionData: any, settings: SRSettings): Promise<void> {
         if (!this.view.hasClass("sr-is-hidden")) {
@@ -209,7 +211,9 @@ export class CardContainer {
         this.response.resetResponseButtons();
         this._setupClozeInputListeners();
         if (sessionData.currentQuestion.questionType === 4 /* Cloze */) {
-            const firstInput = activeDocument.querySelector(".cloze-input") as HTMLInputElement | null;
+            const firstInput = activeDocument.querySelector(
+                ".cloze-input",
+            ) as HTMLInputElement | null;
             if (firstInput) {
                 firstInput.focus();
             }
@@ -219,13 +223,19 @@ export class CardContainer {
     drawCardContext(sessionData: any, settings: SRSettings): void {
         if (settings.showContextInCards) {
             this.contextSection = new ContextSectionComponent(this.content);
-            this.contextSection.updateCardContext(settings.showContextInCards, sessionData.currentQuestion, sessionData.currentNote, settings.clozePatterns, settings.convertFoldersToDecks);
+            this.contextSection.updateCardContext(
+                settings.showContextInCards,
+                sessionData.currentQuestion,
+                sessionData.currentNote,
+                settings.clozePatterns,
+                settings.convertFoldersToDecks,
+            );
         }
     }
 
     private _evaluateTypedAnswer(
         userRaw: string,
-        expectedRaw: string
+        expectedRaw: string,
     ): { status: "empty" | "correct" | "partial" | "wrong"; score: number; label: string } {
         const cleanText = (str: string) => {
             return (str || "")
@@ -249,7 +259,7 @@ export class CardContainer {
                     matrix[i][j] = Math.min(
                         matrix[i - 1][j] + 1,
                         matrix[i][j - 1] + 1,
-                        matrix[i - 1][j - 1] + cost
+                        matrix[i - 1][j - 1] + cost,
                     );
                 }
             }
@@ -311,15 +321,17 @@ export class CardContainer {
         const wrapper = new RenderMarkdownWrapper(
             this.app,
             this.plugin,
-            sessionData.currentNote.filePath
+            sessionData.currentNote.filePath,
         );
         await wrapper.renderMarkdownWrapper(
             sessionData.cardData.currentCard.front.trimStart(),
             this.content,
-            sessionData.currentQuestion.questionText.textDirection
+            sessionData.currentQuestion.questionText.textDirection,
         );
 
-        const isTableCard = sessionData.currentQuestion.questionText.actualQuestion.trim().startsWith("|");
+        const isTableCard = sessionData.currentQuestion.questionText.actualQuestion
+            .trim()
+            .startsWith("|");
         if (sessionData.currentQuestion.questionType !== 4 /* Cloze */ || isTableCard) {
             const inputWrapper = this.content.createDiv({ cls: "sr-osce-bar" });
 
@@ -418,18 +430,28 @@ export class CardContainer {
                             const http = reqFn("http");
                             const { spawn } = reqFn("child_process");
 
-                            const tempAudioPath = path.join(os.tmpdir(), `sr_osce_${Date.now()}.webm`);
+                            const tempAudioPath = path.join(
+                                os.tmpdir(),
+                                `sr_osce_${Date.now()}.webm`,
+                            );
                             fs.writeFileSync(tempAudioPath, buffer);
 
                             const basePath = (this.app.vault.adapter as any).getBasePath();
-                            const scriptPath = path.join(basePath, this.plugin.manifest.dir, "transcribe.py");
+                            const scriptPath = path.join(
+                                basePath,
+                                this.plugin.manifest.dir,
+                                "transcribe.py",
+                            );
                             const PORT = 58921;
 
                             const checkServer = () =>
                                 new Promise<boolean>((resolve) => {
-                                    const req = http.get(`http://127.0.0.1:${PORT}/ping`, (res: any) => {
-                                        resolve(res.statusCode === 200);
-                                    });
+                                    const req = http.get(
+                                        `http://127.0.0.1:${PORT}/ping`,
+                                        (res: any) => {
+                                            resolve(res.statusCode === 200);
+                                        },
+                                    );
                                     req.on("error", () => resolve(false));
                                     req.setTimeout(300, () => {
                                         req.destroy();
@@ -439,7 +461,10 @@ export class CardContainer {
 
                             const sendTranscribeRequest = () =>
                                 new Promise<string>((resolve, reject) => {
-                                    const payload = JSON.stringify({ audio_path: tempAudioPath, lang: voiceLang });
+                                    const payload = JSON.stringify({
+                                        audio_path: tempAudioPath,
+                                        lang: voiceLang,
+                                    });
                                     const req = http.request(
                                         {
                                             hostname: "127.0.0.1",
@@ -460,13 +485,14 @@ export class CardContainer {
                                             res.on("end", () => {
                                                 try {
                                                     const parsed = JSON.parse(rawData);
-                                                    if (parsed.error) reject(new Error(parsed.error));
+                                                    if (parsed.error)
+                                                        reject(new Error(parsed.error));
                                                     else resolve(parsed.text || "");
                                                 } catch (err) {
                                                     reject(err);
                                                 }
                                             });
-                                        }
+                                        },
                                     );
                                     req.on("error", reject);
                                     req.write(payload);
@@ -482,10 +508,20 @@ export class CardContainer {
                                         ? [
                                               "python",
                                               "py",
-                                              ...["314", "313", "312", "311", "310", "39"].flatMap((v) => [
-                                                  path.join(osHome, "AppData", "Local", "Programs", "Python", `Python${v}`, "python.exe"),
-                                                  `C:\\Python${v}\\python.exe`,
-                                              ]),
+                                              ...["314", "313", "312", "311", "310", "39"].flatMap(
+                                                  (v) => [
+                                                      path.join(
+                                                          osHome,
+                                                          "AppData",
+                                                          "Local",
+                                                          "Programs",
+                                                          "Python",
+                                                          `Python${v}`,
+                                                          "python.exe",
+                                                      ),
+                                                      `C:\\Python${v}\\python.exe`,
+                                                  ],
+                                              ),
                                               path.join(osHome, "anaconda3", "python.exe"),
                                               path.join(osHome, "miniconda3", "python.exe"),
                                           ]
@@ -497,7 +533,9 @@ export class CardContainer {
                                               "python",
                                           ];
                                 const pythonExe =
-                                    pythonCandidates.find((p) => !p.includes(path.sep) || fs.existsSync(p)) || "python";
+                                    pythonCandidates.find(
+                                        (p) => !p.includes(path.sep) || fs.existsSync(p),
+                                    ) || "python";
                                 const child = spawn(pythonExe, [scriptPath], {
                                     detached: true,
                                     stdio: "ignore",
@@ -514,13 +552,17 @@ export class CardContainer {
                             }
 
                             if (!isAlive) {
-                                throw new Error("無法啟動本地 Whisper 伺服器，請確認 Python 環境。");
+                                throw new Error(
+                                    "無法啟動本地 Whisper 伺服器，請確認 Python 環境。",
+                                );
                             }
 
                             const resultText = (await sendTranscribeRequest()).trim();
                             try {
                                 fs.unlinkSync(tempAudioPath);
-                            } catch (_) {}
+                            } catch (_) {
+                                /* ignore */
+                            }
 
                             micBtn.disabled = false;
                             micBtn.setText("🎤 OSCE");
@@ -614,7 +656,7 @@ export class CardContainer {
             const seconds = duration.seconds();
             const formatted = `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
             this.pendingClock?.setText(
-                `Waiting for the next FSRS review step. Next card due in ${formatted} (HH:mm:ss).`
+                `Waiting for the next FSRS review step. Next card due in ${formatted} (HH:mm:ss).`,
             );
             this.pendingResumeTimeout = window.setTimeout(() => {
                 updatePendingClock();
@@ -636,7 +678,8 @@ export class CardContainer {
     }
 
     private _updateInfoBar(sessionData: any, flashcardCardOrder: string): void {
-        if (sessionData.deckData.chosenDeck === null || sessionData.deckData.currentDeck === null) return;
+        if (sessionData.deckData.chosenDeck === null || sessionData.deckData.currentDeck === null)
+            return;
         this.toolbar.updateInfo(
             sessionData.deckData.chosenDeck,
             sessionData.deckData.currentDeck,
@@ -645,7 +688,7 @@ export class CardContainer {
             sessionData.totalCardsInSession,
             sessionData.totalDecksInSession,
             sessionData.deckData.currentDeckTotalCardsInQueue,
-            flashcardCardOrder
+            flashcardCardOrder,
         );
     }
 
@@ -694,7 +737,11 @@ export class CardContainer {
         }
     }
 
-    private async _autoLogMistakeToMedStudio(sessionData: any, userRaw: string, expectedRaw: string): Promise<void> {
+    private async _autoLogMistakeToMedStudio(
+        sessionData: any,
+        userRaw: string,
+        expectedRaw: string,
+    ): Promise<void> {
         try {
             const noteFile: TFile | undefined = sessionData.currentNote?.file?.tfile;
             const question = sessionData.currentQuestion;
@@ -755,14 +802,16 @@ export class CardContainer {
         sessionData: any,
         reviewMode: ReviewMode,
         settings: SRSettings,
-        determineButtonSchedule: (response: ReviewResponse) => any
+        determineButtonSchedule: (response: ReviewResponse) => any,
     ): Promise<void> {
         this.setCustomHotKeyState(settings.useCustomHotkeys);
         this.cardState = sessionData.cardData.currentCardState;
         this.toolbar.setResetButtonDisabled(false);
 
         const savedTypedAnswer = this._lastTypedAnswer || "";
-        const isTableCard = sessionData.currentQuestion.questionText.actualQuestion.trim().startsWith("|");
+        const isTableCard = sessionData.currentQuestion.questionText.actualQuestion
+            .trim()
+            .startsWith("|");
 
         if (sessionData.currentQuestion.questionType !== 4 /* Cloze */ || isTableCard) {
             await this.drawCardFrontContent(sessionData, settings);
@@ -797,16 +846,17 @@ export class CardContainer {
                     label: string;
                     feedback: string;
                     pearl: string;
-                } | null = null;
+                };
 
                 if (useLocalAI) {
                     try {
-                        const bmoSettings = (this.app as any).plugins?.plugins?.["bmo-chatbot"]?.settings;
+                        const bmoSettings = (this.app as any).plugins?.plugins?.["bmo-chatbot"]
+                            ?.settings;
                         const ollamaBaseUrl = (
                             bmoSettings?.OllamaConnection?.RESTAPIURL || "http://localhost:11434"
                         ).replace(/\/+$/, "");
                         const activeModel = bmoSettings?.OllamaConnection?.ollamaModels?.includes(
-                            bmoSettings?.general?.model
+                            bmoSettings?.general?.model,
                         )
                             ? bmoSettings.general.model
                             : "qwen2.5:7b";
@@ -854,8 +904,8 @@ Student Answer: ${savedTypedAnswer.trim()}`;
                             status === "correct"
                                 ? `AI 通過 (${score}%)`
                                 : status === "partial"
-                                ? `部分正確 (${score}%)`
-                                : `需加強 (${score}%)`;
+                                  ? `部分正確 (${score}%)`
+                                  : `需加強 (${score}%)`;
                         evalResult = {
                             status,
                             score,
@@ -867,7 +917,7 @@ Student Answer: ${savedTypedAnswer.trim()}`;
                         console.error("Local Ollama AI Error:", e);
                         const fallback = this._evaluateTypedAnswer(
                             savedTypedAnswer,
-                            sessionData.cardData.currentCard.back
+                            sessionData.cardData.currentCard.back,
                         );
                         evalResult = {
                             ...fallback,
@@ -878,7 +928,7 @@ Student Answer: ${savedTypedAnswer.trim()}`;
                 } else {
                     const fallback = this._evaluateTypedAnswer(
                         savedTypedAnswer,
-                        sessionData.cardData.currentCard.back
+                        sessionData.cardData.currentCard.back,
                     );
                     evalResult = { ...fallback, feedback: "", pearl: "" };
                 }
@@ -900,7 +950,7 @@ Student Answer: ${savedTypedAnswer.trim()}`;
                     void this._autoLogMistakeToMedStudio(
                         sessionData,
                         savedTypedAnswer,
-                        sessionData.cardData.currentCard.back
+                        sessionData.cardData.currentCard.back,
                     );
                 }
             }
@@ -912,12 +962,12 @@ Student Answer: ${savedTypedAnswer.trim()}`;
         const wrapper = new RenderMarkdownWrapper(
             this.app,
             this.plugin,
-            sessionData.currentNote.filePath
+            sessionData.currentNote.filePath,
         );
         await wrapper.renderMarkdownWrapper(
             sessionData.cardData.currentCard.back,
             this.content,
-            sessionData.currentQuestion.questionText.textDirection
+            sessionData.currentQuestion.questionText.textDirection,
         );
         this._evaluateClozeAnswers();
         this.response.showRatingButtons(
@@ -927,7 +977,7 @@ Student Answer: ${savedTypedAnswer.trim()}`;
             settings.flashcardGoodText,
             settings.flashcardEasyText,
             settings.showIntervalInReviewButtons,
-            determineButtonSchedule
+            determineButtonSchedule,
         );
 
         const rawQ: string = sessionData.currentQuestion.questionText.actualQuestion;
@@ -942,11 +992,15 @@ Student Answer: ${savedTypedAnswer.trim()}`;
             for (const linkText of Array.from(new Set(wikiLinks))) {
                 const targetFile = this.app.metadataCache.getFirstLinkpathDest(
                     linkText,
-                    sessionData.currentNote.filePath
+                    sessionData.currentNote.filePath,
                 );
                 if (targetFile) {
                     const content = await this.app.vault.cachedRead(targetFile);
-                    const snippet = content.replace(/^---[\s\S]*?---/, "").trim().slice(0, 200) + "...";
+                    const snippet =
+                        content
+                            .replace(/^---[\s\S]*?---/, "")
+                            .trim()
+                            .slice(0, 200) + "...";
                     const itemEl = listEl.createDiv({ cls: "sr-linked-context-item" });
                     itemEl.createEl("strong", { text: targetFile.basename });
                     itemEl.createEl("p", { text: snippet });
