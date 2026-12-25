@@ -1,0 +1,120 @@
+/* ================= Custom Enhancements: Review Heatmap & Image Occlusion ================= */
+.sr-deck-heatmap-wrapper,
+.sr-heatmap-setting-container {
+    margin: 12px 0 16px 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.sr-heatmap-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sr-heatmap-nav {
+    display: flex;
+    align-items: center;
+}
+
+.sr-heatmap-nav-btn {
+    padding: 2px 8px;
+    font-size: 0.8em;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.sr-heatmap-stats {
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+.sr-heatmap-stats b {
+    color: var(--text-normal);
+}
+
+.sr-heatmap-grid {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 4px;
+}
+
+.sr-heatmap-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sr-heatmap-cell {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--background-modifier-border);
+    transition: transform 0.1s ease;
+}
+
+.sr-heatmap-cell:hover {
+    transform: scale(1.25);
+    outline: 1px solid var(--text-accent);
+}
+
+.sr-heatmap-cell.sr-level-0 { background: var(--background-modifier-border); }
+.sr-heatmap-cell.sr-level-1 { background: #9be9a8; }
+.sr-heatmap-cell.sr-level-2 { background: #40c463; }
+.sr-heatmap-cell.sr-level-3 { background: #30a14e; }
+.sr-heatmap-cell.sr-level-4 { background: #216e39; }
+
+.theme-dark .sr-heatmap-cell.sr-level-0 { background: rgba(255, 255, 255, 0.08); }
+.theme-dark .sr-heatmap-cell.sr-level-1 { background: #0e4429; }
+.theme-dark .sr-heatmap-cell.sr-level-2 { background: #006d32; }
+.theme-dark .sr-heatmap-cell.sr-level-3 { background: #26a641; }
+.theme-dark .sr-heatmap-cell.sr-level-4 { background: #39d353; }
+
+/* Image Occlusion Masks */
+.sr-io-container {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    line-height: 0;
+}
+
+.sr-io-container img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.sr-io-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sr-io-mask {
+    position: absolute;
+    box-sizing: border-box;
+    border-radius: 3px;
+}
+
+.sr-io-mask.sr-io-target {
+    background-color: #e53935;
+    border: 2px solid #ffcdd2;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.sr-io-mask.sr-io-other {
+    background-color: #f9a825;
+    border: 1.5px solid #fff9c4;
+    opacity: 0.92;
+}
