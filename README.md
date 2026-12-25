@@ -8,16 +8,45 @@ An enhanced fork of [obsidian-spaced-repetition](https://github.com/st3v3nmw/obs
 <img width="1869" height="961" alt="image" src="https://github.com/user-attachments/assets/22ccf1d8-8dc4-4fcd-bb76-5b04f9faa214" />
 <img width="1849" height="678" alt="image" src="https://github.com/user-attachments/assets/0994be71-c64f-4080-b318-eb71356ee7a4" />
 
-## ✨ What's New & Enhanced
 
-- **Anki-Style Review Heatmap & Streaks**: Interactive heatmap displayed on both the **Deck Selection ("Open deck for review")** screen and the **Statistics** page, complete with `◀` / `▶` time navigation, daily review counts, and Current/Longest Streak tracking.
-- **Multi-Tab Note Review**: Open multiple independent Spaced Repetition tabs simultaneously, with the active note's name displayed directly in the tab title (`SR: Note Name`).
-- **Markdown Table to Flashcards**: Automatically turns Markdown tables into individual Q&A flashcards, keeping the question prompt visible alongside the answer on flip.
-- **Contextual Table Randomization**: Prioritizes finishing all cards within the same Markdown table during random review sessions before moving to another table.
-- **Typed Answer Box & Auto-Grading**: Adds a typing input field to Q&A and table cards (`Enter` to submit) with automatic fuzzy matching, typo tolerance, and key-term scoring.
-- **Auto-Mistake Logging (`MedClinical Studio` Sync)**: Automatically appends a `> [!warning] 踩坑記錄 #mistake/刷題錯題` callout below missed cards and refreshes `考前盲點復盤總表.md` *(⚠️ requires my companion plugin **MedClinical Studio** to be installed and enabled for dashboard syncing)*.
-- **Fast Vault Pre-Filtering & Instant Single-Note Review**: Skips reading notes without flashcard or review tags via `metadataCache` on startup and bypasses full-vault re-scans when opening single-note review tabs, complete with a built-in load-time notice (`⏱️ Loaded in XXms`).
-- **Deck Retention Analytics & Custom FSRS**: View per-deck retention rates in Statistics and customize FSRS learning steps and weights.
+## Why This Fork? (Solving Core Bottlenecks)
+While the original plugin provides a solid spaced repetition foundation, heavy daily learners—especially medical students and researchers—often hit critical workflow bottlenecks:
+
+- **Fragmented Note Structure**: The original plugin ignores Markdown tables, forcing users to break clean comparison tables into dozens of scattered `Question::Answer` lines.
+- **Passive Flipping Without Accountability**: Simple card flipping lacks active typing verification and fails to automatically track recurring blind spots.
+- **Vault Scan Lag & Single-View Lock**: Large vaults suffer from full-disk re-scans on every launch, and reviewing multiple notes side-by-side is impossible.
+- **Limited Analytics & FSRS Control**: Missing visual streak tracking, per-deck retention metrics, and granular FSRS weight tuning.
+
+---
+
+## Core Enhancements
+
+### 1. Seamless Table-to-Card & Occlusion Engine
+
+- **Native Markdown Table Flashcards**: Automatically converts standard Markdown tables into individual row-column Q&A cards without altering your note formatting. Both row and column headers remain visible upon flipping for clear context.
+- **Contextual Table Clustering**: During random review sessions, the scheduler prioritizes completing all due cards within the current table before jumping to another topic, preserving clinical and conceptual continuity.
+- **Image Occlusion Support**: Supports interactive multi-box image masking via coordinate comments directly inside your notes.
+
+### 2. Active Typing Recall & Automated Mistake Loop
+
+- **Typed Answer Verification**: Adds a dedicated typing input box to Q&A and table cards (`Enter` to submit) instead of relying solely on passive self-rating.
+- **Fuzzy Auto-Grading Engine**: Evaluates your typed responses using Levenshtein typo tolerance and key-term matching, providing instant percentage accuracy feedback.
+- **Automated Mistake Logging**: Missed cards automatically generate a structured warning callout directly beneath the card in your source note and sync with the **MedClinical Studio** companion plugin to maintain an up-to-date exam blind-spot dashboard.
+
+### 3. High-Performance Engine & Multi-Tab Workflow
+
+- **Instant Vault Pre-Filtering**: Uses Obsidian's in-memory `metadataCache` to skip reading files lacking flashcard or review tags on startup, cutting load times dramatically in massive vaults.
+- **Zero-Scan Single-Note Review**: Bypasses full-vault re-scans when reviewing an individual note, complete with a real-time millisecond load notice (`Loaded in XXms`).
+- **True Multi-Tab Reviewing**: Opens multiple independent review tabs simultaneously, dynamically displaying the active note's title (`SR: Note Name`) in each tab header.
+- **Clinical Study Commands**: Includes built-in commands to insert structured clinical progressive-reveal templates and flag weak cards (`#needs-rewrite`) with a single keystroke.
+
+### 4. Anki-Grade Analytics & Custom FSRS Tuning
+
+- **Interactive Review Heatmap**: Displays a 26-week activity heatmap on both the Deck Selection screen and the Statistics page, featuring 13-week timeline navigation (`◀` / `▶`), daily card counts, and Current/Longest Streak tracking.
+- **Per-Deck Retention Analytics**: Adds a dedicated bar chart in Statistics breaking down actual memory retention percentages across individual decks and subdecks.
+- **Granular FSRS Parameter Control**: Exposes custom **Learning Steps** (e.g., `1m, 10m`) and custom **21-parameter FSRS Weights** directly in the settings panel for personalized scheduling curves.
+
+---
 
 <br/>
 
