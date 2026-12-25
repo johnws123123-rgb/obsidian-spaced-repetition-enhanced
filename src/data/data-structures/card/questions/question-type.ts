@@ -79,7 +79,9 @@ export class CardFrontBackUtil {
                     if (!cells[0]) continue;
                     for (let col = 1; col < headers.length; col++) {
                         if (!headers[col] || !cells[col] || cells[col] === "-") continue;
-                        cards.push(new CardFrontBack(`**${cells[0]}** — ${headers[col]}？`, cells[col]));
+                        cards.push(
+                            new CardFrontBack(`**${cells[0]}** — ${headers[col]}？`, cells[col]),
+                        );
                     }
                 }
                 if (cards.length > 0) return cards;

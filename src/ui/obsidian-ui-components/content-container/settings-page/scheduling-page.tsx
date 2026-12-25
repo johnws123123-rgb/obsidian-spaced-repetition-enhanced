@@ -323,7 +323,9 @@ export class SchedulingPage extends SettingsPage {
             algorithmGroup.addSetting((setting: Setting) => {
                 setting
                     .setName("FSRS Weights (自訂權重參數)")
-                    .setDesc("進階設定：填入 17、19 或 21 個逗號分隔的 FSRS 權重數值，留空則使用系統預設權重。")
+                    .setDesc(
+                        "進階設定：填入 17、19 或 21 個逗號分隔的 FSRS 權重數值，留空則使用系統預設權重。",
+                    )
                     .addExtraButton((button) => {
                         button
                             .setIcon("reset")

@@ -69,17 +69,37 @@
     outline: 1px solid var(--text-accent);
 }
 
-.sr-heatmap-cell.sr-level-0 { background: var(--background-modifier-border); }
-.sr-heatmap-cell.sr-level-1 { background: #9be9a8; }
-.sr-heatmap-cell.sr-level-2 { background: #40c463; }
-.sr-heatmap-cell.sr-level-3 { background: #30a14e; }
-.sr-heatmap-cell.sr-level-4 { background: #216e39; }
+.sr-heatmap-cell.sr-level-0 {
+    background: var(--background-modifier-border);
+}
+.sr-heatmap-cell.sr-level-1 {
+    background: #9be9a8;
+}
+.sr-heatmap-cell.sr-level-2 {
+    background: #40c463;
+}
+.sr-heatmap-cell.sr-level-3 {
+    background: #30a14e;
+}
+.sr-heatmap-cell.sr-level-4 {
+    background: #216e39;
+}
 
-.theme-dark .sr-heatmap-cell.sr-level-0 { background: rgba(255, 255, 255, 0.08); }
-.theme-dark .sr-heatmap-cell.sr-level-1 { background: #0e4429; }
-.theme-dark .sr-heatmap-cell.sr-level-2 { background: #006d32; }
-.theme-dark .sr-heatmap-cell.sr-level-3 { background: #26a641; }
-.theme-dark .sr-heatmap-cell.sr-level-4 { background: #39d353; }
+.theme-dark .sr-heatmap-cell.sr-level-0 {
+    background: rgba(255, 255, 255, 0.08);
+}
+.theme-dark .sr-heatmap-cell.sr-level-1 {
+    background: #0e4429;
+}
+.theme-dark .sr-heatmap-cell.sr-level-2 {
+    background: #006d32;
+}
+.theme-dark .sr-heatmap-cell.sr-level-3 {
+    background: #26a641;
+}
+.theme-dark .sr-heatmap-cell.sr-level-4 {
+    background: #39d353;
+}
 
 /* Image Occlusion Masks */
 .sr-io-container {

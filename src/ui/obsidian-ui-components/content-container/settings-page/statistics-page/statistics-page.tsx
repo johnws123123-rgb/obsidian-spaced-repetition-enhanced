@@ -107,7 +107,9 @@ export class StatisticsPage extends SettingsPage {
     }
 
     private renderHeatmapSection(): void {
-        const group = new SettingGroup(this.containerEl).setHeading("每日刷題熱力圖 (Review Heatmap)");
+        const group = new SettingGroup(this.containerEl).setHeading(
+            "每日刷題熱力圖 (Review Heatmap)",
+        );
         group.addSetting((setting: Setting) => {
             setting.settingEl.empty();
             setting.settingEl.addClass("sr-heatmap-setting-container");
@@ -390,4 +392,3 @@ export class StatisticsPage extends SettingsPage {
         });
     }
 }
-

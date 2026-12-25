@@ -69,8 +69,9 @@ export class SRTabView extends ItemView {
     }
 
     getDisplayText() {
-        const singleNote = (this.reviewQueueLoader as unknown as { singleNote?: { basename?: string } })
-            ?.singleNote;
+        const singleNote = (
+            this.reviewQueueLoader as unknown as { singleNote?: { basename?: string } }
+        )?.singleNote;
         if (singleNote?.basename) {
             return `SR: ${singleNote.basename}`;
         }
