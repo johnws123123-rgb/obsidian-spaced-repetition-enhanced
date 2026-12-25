@@ -8,8 +8,8 @@ An enhanced fork of [obsidian-spaced-repetition](https://github.com/st3v3nmw/obs
 <img width="1869" height="961" alt="image" src="https://github.com/user-attachments/assets/22ccf1d8-8dc4-4fcd-bb76-5b04f9faa214" />
 <img width="1849" height="678" alt="image" src="https://github.com/user-attachments/assets/0994be71-c64f-4080-b318-eb71356ee7a4" />
 
-
 ## Why This Fork? (Solving Core Bottlenecks)
+
 While the original plugin provides a solid spaced repetition foundation, heavy daily learners—especially medical students and researchers—often hit critical workflow bottlenecks:
 
 - **Fragmented Note Structure**: The original plugin ignores Markdown tables, forcing users to break clean comparison tables into dozens of scattered `Question::Answer` lines.
@@ -68,7 +68,6 @@ If this enhanced version saves you time or helps your studies, consider buying m
 </a>
 
 ---
-
 
 ## 📖 Original Documentation & Base Features
 
