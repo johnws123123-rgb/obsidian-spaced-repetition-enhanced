@@ -5,7 +5,7 @@
 An enhanced fork of [obsidian-spaced-repetition](https://github.com/st3v3nmw/obsidian-spaced-repetition) by Stephen Mwangi, tailored for power users, medical students, and active recall workflows.
 
 <br/>
-<img width="1849" height="967" alt="image" src="https://github.com/user-attachments/assets/d61940a9-d5a3-46ad-9419-2a18774cbd57" />
+<img width="1869" height="961" alt="image" src="https://github.com/user-attachments/assets/22ccf1d8-8dc4-4fcd-bb76-5b04f9faa214" />
 <img width="1849" height="678" alt="image" src="https://github.com/user-attachments/assets/0994be71-c64f-4080-b318-eb71356ee7a4" />
 
 ## ✨ What's New & Enhanced
