@@ -159,7 +159,7 @@ export class StatisticsPage extends SettingsPage {
                 checkDate.setDate(checkDate.getDate() - 1);
             }
 
-            const statsEl = header.createDiv("sr-heatmap-stats");
+            const statsEl = setting.settingEl.createDiv("sr-heatmap-stats");
             statsEl.appendText("今日: ");
             statsEl.createEl("b", { text: String(logs[todayStr] || 0) });
             statsEl.appendText(" 張 ｜ 連續: ");
