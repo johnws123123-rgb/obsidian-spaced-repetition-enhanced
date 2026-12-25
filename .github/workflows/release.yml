@@ -36,3 +36,4 @@ jobs:
                       build/main.js
                       manifest.json
                       styles.css
+                      transcribe.py
