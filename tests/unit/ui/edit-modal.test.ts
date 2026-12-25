@@ -24,11 +24,9 @@ When plugged in, bad chargers spark 80% of the time. What's the probability that
 
 What is the sensitivity of a test?
 ?
-The true positive rate: $P(\\text{positive} \\mid \\text{sick})$<br>
-|          | Test positive | Test negative |
-| -------- | ------------- | ------------- |
-| **Sick** | **TP**        | **FN**        |
-$$\\text{Sensitivity} = \\frac{TP}{TP + FN}$$
+The true positive rate: $P(\text{positive} \mid \text{sick})$<br>
+- **Sick**: **TP** | **FN**
+$$\text{Sensitivity} = \frac{TP}{TP + FN}$$
 
 ---
 
