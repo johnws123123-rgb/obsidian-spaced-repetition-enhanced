@@ -1,39 +1,41 @@
-﻿name: Release Obsidian Plugin
+﻿name: Auto Build and Release
 
 on:
-    push:
-        tags:
-            - "*"
+  push:
+    branches:
+      - main
 
 permissions:
-    contents: write
+  contents: write
 
 jobs:
-    build:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@v4
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "22"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-            - name: Install pnpm
-              uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: npm install
 
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+      - name: Build plugin
+        run: node esbuild.config.mjs production
 
-            - name: Build plugin
-              run: pnpm build
+      - name: Read version from manifest.json
+        id: version
+        run: echo "VERSION=1.15.6" >> 
 
-            - name: Create Release
-              uses: softprops/action-gh-release@v2
-              with:
-                  files: |
-                      build/main.js
-                      manifest.json
-                      styles.css
-                      transcribe.py
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.VERSION }}
+          name: Release ${{ steps.version.outputs.VERSION }}
+          files: |
+            build/main.js
+            manifest.json
+            styles.css
