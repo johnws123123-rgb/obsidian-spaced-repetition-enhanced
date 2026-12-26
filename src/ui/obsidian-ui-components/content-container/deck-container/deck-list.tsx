@@ -238,9 +238,13 @@ export default class DeckListComponent {
         statsEl.createEl("b", { text: String(logs[todayStr] || 0) });
         statsEl.appendText(" 張 ｜ 連續: ");
         statsEl.createEl("b", { text: String(currentStreak) });
-        statsEl.appendText(" 天 ｜ 最長: ");
+                statsEl.appendText(" 天 ｜ 最長: ");
         statsEl.createEl("b", { text: String(longestStreak) });
-        statsEl.appendText(" 天");
+        statsEl.appendText(" 天 ｜ 日均: ");
+        const totalCardsStudied = activeDates.reduce((sum, d) => sum + (logs[d] || 0), 0);
+        const dailyAvg = activeDates.length > 0 ? Math.round(totalCardsStudied / activeDates.length) : 0;
+        statsEl.createEl("b", { text: String(dailyAvg) });
+        statsEl.appendText(" 張");
 
         const grid = this.heatmapContainer.createDiv("sr-heatmap-grid");
         const cursor = new Date(startDate);
@@ -432,5 +436,6 @@ export default class DeckListComponent {
         statsContainer.setText(statsNumber.toString());
     }
 }
+
 
 

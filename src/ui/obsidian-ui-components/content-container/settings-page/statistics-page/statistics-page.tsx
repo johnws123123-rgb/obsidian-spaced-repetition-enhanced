@@ -188,9 +188,13 @@ export class StatisticsPage extends SettingsPage {
             statsEl.createEl("b", { text: String(logs[todayStr] || 0) });
             statsEl.appendText(" 張 ｜ 連續: ");
             statsEl.createEl("b", { text: String(currentStreak) });
-            statsEl.appendText(" 天 ｜ 最長: ");
-            statsEl.createEl("b", { text: String(longestStreak) });
-            statsEl.appendText(" 天");
+                    statsEl.appendText(" 天 ｜ 最長: ");
+        statsEl.createEl("b", { text: String(longestStreak) });
+        statsEl.appendText(" 天 ｜ 日均: ");
+        const totalCardsStudied = activeDates.reduce((sum, d) => sum + (logs[d] || 0), 0);
+        const dailyAvg = activeDates.length > 0 ? Math.round(totalCardsStudied / activeDates.length) : 0;
+        statsEl.createEl("b", { text: String(dailyAvg) });
+        statsEl.appendText(" 張");
 
             const grid = setting.settingEl.createDiv("sr-heatmap-grid");
             const totalWeeks = 26;
@@ -422,4 +426,5 @@ export class StatisticsPage extends SettingsPage {
         });
     }
 }
+
 
