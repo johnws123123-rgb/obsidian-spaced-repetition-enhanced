@@ -1,4 +1,4 @@
-import "src/ui/obsidian-ui-components/content-container/deck-container/deck-list.css";
+﻿import "src/ui/obsidian-ui-components/content-container/deck-container/deck-list.css";
 import { setIcon } from "obsidian";
 
 import { Deck } from "src/data/data-structures/deck/deck";
@@ -112,6 +112,27 @@ export default class DeckListComponent {
         try {
             const raw = window.localStorage.getItem("sr-review-logs");
             if (raw) logs = JSON.parse(raw);
+            const appAny = (window as any).app;
+            if (appAny?.vault?.adapter?.getBasePath) {
+                const fs = (window as any).require("fs");
+                const path = (window as any).require("path");
+                const dataPath = path.join(
+                    appAny.vault.adapter.getBasePath(),
+                    appAny.vault.configDir,
+                    "plugins",
+                    "obsidian-spaced-repetition-enhanced",
+                    "data.json"
+                );
+                if (fs.existsSync(dataPath)) {
+                    const pluginData = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+                    if (pluginData?.reviewHeatmap) {
+                        for (const [k, v] of Object.entries(pluginData.reviewHeatmap)) {
+                            logs[k] = Math.max(logs[k] || 0, Number(v) || 0);
+                        }
+                        window.localStorage.setItem("sr-review-logs", JSON.stringify(logs));
+                    }
+                }
+            }
         } catch (e) {
             console.error(e);
         }
@@ -387,3 +408,4 @@ export default class DeckListComponent {
         statsContainer.setText(statsNumber.toString());
     }
 }
+
