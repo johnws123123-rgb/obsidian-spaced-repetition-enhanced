@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-syntax, no-restricted-imports, camelcase, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable no-restricted-syntax, no-restricted-imports, camelcase, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unused-vars */
 import moment from "moment";
 import { App, Notice, Platform, requestUrl, TFile } from "obsidian";
 
@@ -571,8 +571,8 @@ export class CardContainer {
                             if (resultText.length > 0) {
                                 inputEl.value = resultText;
                                 this._lastTypedAnswer = resultText;
-                                autoResize();
-                                inputEl.blur();
+                    autoResize();
+                    inputEl.focus();
                                 this.showAnswerHandler();
                             } else {
                                 new Notice("未偵測到有效語音，請再試一次");
@@ -594,6 +594,7 @@ export class CardContainer {
                     micBtn.addClass("is-recording");
                     micBtn.setText("⏹️ 核對");
                     inputEl.placeholder = "🎙️ 正在錄音中... (講完按 ⏹️ 核對 或 Enter)";
+        inputEl.focus();
                 } catch (err) {
                     new Notice("⚠️ 無法存取麥克風，請檢查系統權限");
                 }
@@ -1013,3 +1014,4 @@ Student Answer: ${savedTypedAnswer.trim()}`;
         this.response.againButton.buttonEl.focus();
     }
 }
+
