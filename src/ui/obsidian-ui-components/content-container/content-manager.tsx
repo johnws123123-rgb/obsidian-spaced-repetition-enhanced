@@ -1,4 +1,4 @@
-import { now } from "moment";
+﻿import { now } from "moment";
 import { App, MarkdownView, Notice, Platform } from "obsidian";
 
 import { DataManager } from "src/data/data-manager";
@@ -123,7 +123,6 @@ export default class ContentManager {
             this._doEditQuestionText.bind(this),
             this._processReview.bind(this),
             this._skipCurrentCard.bind(this),
-            () => this._suspendCurrentCard(),
             this._showAnswer.bind(this),
             this._jumpToCurrentCard.bind(this),
             this._displayCurrentCardInfoNotice.bind(this),
@@ -548,3 +547,4 @@ export default class ContentManager {
         }
     }
 }
+
