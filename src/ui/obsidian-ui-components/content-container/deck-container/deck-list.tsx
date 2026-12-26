@@ -112,6 +112,30 @@ export default class DeckListComponent {
         try {
             const raw = window.localStorage.getItem("sr-review-logs");
             if (raw) logs = JSON.parse(raw);
+            try {
+                const appAny = (window as any).app;
+                const fs = (window as any).require("fs");
+                const path = (window as any).require("path");
+                const base = appAny.vault.adapter.getBasePath();
+                const cfg = appAny.vault.configDir;
+                const candidates = [
+                    path.join(base, cfg, "plugins", "obsidian-spaced-repetition-enhanced", "data.json"),
+                    path.join(base, cfg, "plugins", "obsidian-spaced-repetition", "data.json")
+                ];
+                for (const p of candidates) {
+                    if (fs.existsSync(p)) {
+                        const d = JSON.parse(fs.readFileSync(p, "utf8"));
+                        if (d?.reviewHeatmap) {
+                            for (const [k, v] of Object.entries(d.reviewHeatmap)) {
+                                logs[k] = Math.max(logs[k] || 0, Number(v) || 0);
+                            }
+                        }
+                    }
+                }
+                window.localStorage.setItem("sr-review-logs", JSON.stringify(logs));
+            } catch (err) {
+                console.error("Heatmap sync error:", err);
+            }
             const appAny = (window as any).app;
             if (appAny?.vault?.adapter?.getBasePath) {
                 const fs = (window as any).require("fs");
@@ -408,4 +432,5 @@ export default class DeckListComponent {
         statsContainer.setText(statsNumber.toString());
     }
 }
+
 
