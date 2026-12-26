@@ -1,4 +1,4 @@
-import { Notice, TFile } from "obsidian";
+﻿import { Notice, TFile } from "obsidian";
 
 import { OsrCore } from "src/data/core";
 import { DataStore, StorageType } from "src/data/data-store/base/data-store";
@@ -141,6 +141,15 @@ export class DataManager {
                     if (!hasRelevantTag) continue;
                 }
 
+                                const rawText = await this.plugin.app.vault.cachedRead(noteFile);
+                const mightHaveCards =
+                    rawText.includes("::") ||
+                    rawText.includes("?") ||
+                    rawText.includes("|") ||
+                    rawText.includes("<!--SR:") ||
+                    targetTags.some((tag) => rawText.toLowerCase().includes(tag));
+                if (!mightHaveCards) continue;
+
                 const file: SRNoteTFile = this.createSRNoteTFile(noteFile);
                 await this.osrCore.processFile(file);
             }
@@ -177,9 +186,31 @@ export class DataManager {
                 : new SRAlgorithmOsr(settings);
     }
 
+        private _isVaultDirty: boolean = true;
+    private _vaultWatcherRegistered: boolean = false;
+
+    private registerVaultWatcher(): void {
+        if (this._vaultWatcherRegistered) return;
+        this._vaultWatcherRegistered = true;
+        const markDirty = (file: any) => {
+            if (!file || file.extension === "md") {
+                this._isVaultDirty = true;
+            }
+        };
+        this.plugin.registerEvent(this.plugin.app.vault.on("modify", markDirty));
+        this.plugin.registerEvent(this.plugin.app.vault.on("create", markDirty));
+        this.plugin.registerEvent(this.plugin.app.vault.on("delete", markDirty));
+        this.plugin.registerEvent(this.plugin.app.vault.on("rename", markDirty));
+    }
+
     async sync(): Promise<void> {
         if (this.osrCore === null) throw new Error("OSR app core not initialized!!!");
         if (this.syncLock) {
+            return;
+        }
+        this.registerVaultWatcher();
+
+        if (!this._isVaultDirty) {
             return;
         }
 
@@ -187,6 +218,7 @@ export class DataManager {
         this.osrCore.defaultTextDirection = this.plugin.getObsidianRtlSetting();
 
         await this.loadVault();
+        this._isVaultDirty = false;
 
         if (this.settingsManager.settings.showSchedulingDebugMessages) {
             console.log(`SR: ${t("DECKS")}`, this.osrCore.reviewableDeckTree);
@@ -269,3 +301,4 @@ export class DataManager {
         }
     }
 }
+
