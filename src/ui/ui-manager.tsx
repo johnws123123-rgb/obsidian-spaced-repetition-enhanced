@@ -95,7 +95,7 @@ export class UIManager {
         // Closes all still open tab views when the plugin is loaded, because it causes bugs / empty windows otherwise
         this.tabViewManager.closeAllTabViews();
         await this.sidebarManager.activateReviewQueueViewPanel();
-        await this.plugin.dataManager.sync();
+        if ((this.plugin as any)._isCoreLoaded) { await this.plugin.dataManager.sync(); }
 
         await this.statusBarManager.createStatusBarItems();
 
@@ -409,7 +409,7 @@ export class UIManager {
         // We foreground Obsidian before and after opening review so reminder-driven auto-open is
         // less likely to leave the tab or modal hidden behind another desktop app.
         this.focusObsidianWindow();
-        await this.plugin.dataManager.sync();
+        if ((this.plugin as any)._isCoreLoaded) { await this.plugin.dataManager.sync(); }
 
         const settings = this.settingsManager.settings;
 
@@ -555,4 +555,5 @@ export class UIManager {
         }
     }
 }
+
 
