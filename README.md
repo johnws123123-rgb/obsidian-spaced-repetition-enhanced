@@ -35,7 +35,9 @@ While the original plugin provides a solid spaced repetition foundation, heavy d
 - **Fuzzy Auto-Grading Engine**: Evaluates your typed responses using Levenshtein typo tolerance and key-term matching, providing instant percentage accuracy feedback.
 - **Automated Mistake Logging**: Missed cards automatically generate a structured warning callout directly beneath the card in your source note and sync with the **MedClinical Studio** companion plugin to maintain an up-to-date exam blind-spot dashboard.
 
-### 3. High-Performance Engine & Multi-Tab Workflow
+### 3. Ultra-Fast Engine (~7ms Reloads) & Multi-Tab Workflow
+
+- **Zero-Lag Startup & Dirty-Flag Cache**: Defers full-vault scans until deck open and caches file states, cutting 75,000+ card reloads to **~7ms**.
 
 - **Instant Vault Pre-Filtering**: Uses Obsidian's in-memory `metadataCache` to skip reading files lacking flashcard or review tags on startup, cutting load times dramatically in massive vaults.
 - **Zero-Scan Single-Note Review**: Bypasses full-vault re-scans when reviewing an individual note, complete with a real-time millisecond load notice (`Loaded in XXms`).
@@ -44,13 +46,13 @@ While the original plugin provides a solid spaced repetition foundation, heavy d
 
 ### 4. Anki-Grade Analytics & Custom FSRS Tuning
 
-- **Interactive Review Heatmap**: Displays a 26-week activity heatmap on both the Deck Selection screen and the Statistics page, featuring 13-week timeline navigation (`◀` / `▶`), daily card counts, and Current/Longest Streak tracking.
+- **Interactive Review Heatmap**: Displays a 26-week activity heatmap on both the Deck Selection screen and the Statistics page, featuring 13-week timeline navigation (`◀` / `▶`), daily card counts, **Daily Average (日均)**, cross-device `data.json` persistence, and Current/Longest Streak tracking.
 - **Per-Deck Retention Analytics**: Adds a dedicated bar chart in Statistics breaking down actual memory retention percentages across individual decks and subdecks.
 - **Granular FSRS Parameter Control**: Exposes custom **Learning Steps** (e.g., `1m, 10m`) and custom **21-parameter FSRS Weights** directly in the settings panel for personalized scheduling curves.
 
 ---
 
-## Optional Add-On: Offline Voice Recall & Local Ollama AI (v1.15.6)
+## Optional Add-On: Offline Voice Recall & Local Ollama AI (v1.16.5)
 
 > **Note:** This experimental module is designed for personal local setups and requires external Python and Ollama dependencies. Standard typing verification works out of the box without these steps.
 
