@@ -1,4 +1,4 @@
-import "src/ui/styles.css";
+﻿import "src/ui/styles.css";
 import { Menu, MenuItem, Notice, Platform, TAbstractFile, TFile, WorkspaceLeaf } from "obsidian";
 
 import { DataStore } from "src/data/data-store/base/data-store";
@@ -399,6 +399,7 @@ export class UIManager {
     }
 
     public async openDeckContainer(mode: FlashcardReviewMode, singleNote?: TFile): Promise<void> {
+        await this.plugin.ensureCoreLoaded();
         if (this.plugin.dataManager.osrCore === null)
             throw new Error("SR plugin or OSR app core not initialized!!!");
 
@@ -554,3 +555,4 @@ export class UIManager {
         }
     }
 }
+

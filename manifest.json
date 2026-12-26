@@ -1,7 +1,7 @@
 ﻿{
     "id": "obsidian-spaced-repetition",
     "name": "Spaced Repetition Enhanced",
-    "version": "1.16.2",
+    "version": "1.16.3",
     "minAppVersion": "1.2.8",
     "description": "Enhanced version of Spaced Repetition with Anki-style heatmap, streak tracking, and multi-tab review. (Originally by Stephen Mwangi)",
     "author": "John Williams (Original by Stephen Mwangi)",
@@ -9,6 +9,7 @@
     "fundingUrl": "https://ko-fi.com/johnwilliams66731",
     "isDesktopOnly": false
 }
+
 
 
 
