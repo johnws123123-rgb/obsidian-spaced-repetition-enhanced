@@ -1,4 +1,4 @@
-import "src/ui/obsidian-ui-components/content-container/settings-page/statistics-page/statistics-page.css";
+﻿import "src/ui/obsidian-ui-components/content-container/settings-page/statistics-page/statistics-page.css";
 import {
     ArcElement,
     BarController,
@@ -117,7 +117,31 @@ export class StatisticsPage extends SettingsPage {
             let logs: Record<string, number> = {};
             try {
                 const raw = window.localStorage.getItem("sr-review-logs");
-                if (raw) logs = JSON.parse(raw);
+            if (raw) logs = JSON.parse(raw);
+            try {
+                const appAny = (window as any).app;
+                const fs = (window as any).require("fs");
+                const path = (window as any).require("path");
+                const base = appAny.vault.adapter.getBasePath();
+                const cfg = appAny.vault.configDir;
+                const candidates = [
+                    path.join(base, cfg, "plugins", "obsidian-spaced-repetition-enhanced", "data.json"),
+                    path.join(base, cfg, "plugins", "obsidian-spaced-repetition", "data.json")
+                ];
+                for (const p of candidates) {
+                    if (fs.existsSync(p)) {
+                        const d = JSON.parse(fs.readFileSync(p, "utf8"));
+                        if (d?.reviewHeatmap) {
+                            for (const [k, v] of Object.entries(d.reviewHeatmap)) {
+                                logs[k] = Math.max(logs[k] || 0, Number(v) || 0);
+                            }
+                        }
+                    }
+                }
+                window.localStorage.setItem("sr-review-logs", JSON.stringify(logs));
+            } catch (err) {
+                console.error("Heatmap sync error:", err);
+            }
             } catch (e) {
                 console.error(e);
             }
@@ -398,3 +422,4 @@ export class StatisticsPage extends SettingsPage {
         });
     }
 }
+
