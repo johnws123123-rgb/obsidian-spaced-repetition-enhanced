@@ -228,6 +228,7 @@ export class StatisticsPage extends SettingsPage {
     }
 
     private async renderCharts(): Promise<void> {
+        await ((window as any).app?.plugins?.plugins?.['obsidian-spaced-repetition']?.ensureCoreLoaded?.());
         await this.dataManager.sync();
 
         this.renderHeatmapSection();
@@ -426,5 +427,6 @@ export class StatisticsPage extends SettingsPage {
         });
     }
 }
+
 
 
