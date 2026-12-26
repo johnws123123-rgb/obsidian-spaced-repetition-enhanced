@@ -1,6 +1,6 @@
-import * as fs from "fs";
+﻿import * as fs from "fs";
 import * as path from "path";
-import { FileSystemAdapter, Plugin } from "obsidian";
+import { FileSystemAdapter, Notice, Plugin } from "obsidian";
 
 import { CommandManager } from "src/command-manager";
 import { DataManager } from "src/data/data-manager";
@@ -25,6 +25,9 @@ export default class SRPlugin extends Plugin {
     private _commandManager: CommandManager | null = null;
     private _reminderManager: ReminderManager | null = null;
     public isInitialized: boolean = false;
+    private _isCoreLoaded: boolean = false;
+    private _coreLoadPromise: Promise<void> | null = null;
+    private _noteReviewQueue: NoteReviewQueue | null = null;
 
     private ensureTranscribeScript(): void {
         try {
@@ -43,12 +46,32 @@ export default class SRPlugin extends Plugin {
         }
     }
 
+    public async ensureCoreLoaded(): Promise<void> {
+        if (this._isCoreLoaded) return;
+        if (this._coreLoadPromise) {
+            await this._coreLoadPromise;
+            return;
+        }
+        this._coreLoadPromise = (async () => {
+            const notice = new Notice("⏳ 正在掃描筆記庫與計算排程...", 0);
+            try {
+                const queue = this._noteReviewQueue ?? new NoteReviewQueue();
+                await this.dataManager.initOSRCore(queue, async () => {
+                    await this.onOsrVaultDataChanged();
+                });
+                this._isCoreLoaded = true;
+            } finally {
+                notice.hide();
+                this._coreLoadPromise = null;
+            }
+        })();
+        await this._coreLoadPromise;
+    }
+
     async onload(): Promise<void> {
         try {
-            // Ensure transcribe.py exists in the plugin directory for BRAT users
             this.ensureTranscribeScript();
 
-            // Load the plugin data and settings first, as other components depend on it being available during their initialization.
             const pluginDataManager = new PluginDataManager(this);
             await pluginDataManager.loadData();
 
@@ -67,23 +90,19 @@ export default class SRPlugin extends Plugin {
             this.app.workspace.onLayoutReady(async () => {
                 this.dataManager.loadData();
 
-                // Set the preferred locale if it is not the default
                 if (settingsManager.settings.preferredLocale !== "-") {
                     LocaleManagerInstance.getInstance().currentLocale =
                         settingsManager.settings.preferredLocale;
                 }
 
-                const noteReviewQueue = new NoteReviewQueue();
+                this._noteReviewQueue = new NoteReviewQueue();
                 this._nextNoteReviewHandler = new NextNoteReviewHandler(
                     this.app,
                     settingsManager.settings,
-                    noteReviewQueue,
+                    this._noteReviewQueue,
                 );
 
-                await this.dataManager.initOSRCore(noteReviewQueue, async () => {
-                    await this.onOsrVaultDataChanged();
-                });
-
+                // 開機時跳過耗時的全庫掃描，改為點擊 SR 圖示或開啟牌組時才載入
                 await this.uiManager.onLayoutReady();
                 this.commandManager.onLayoutReady();
                 this._reminderManager = new ReminderManager(this, this.uiManager, this.dataManager);
@@ -166,18 +185,10 @@ export default class SRPlugin extends Plugin {
         this.commandManager.removeCustomHotkeys();
     }
 
-    /**
-     * Gets the text direction setting for the current Obsidian instance.
-     */
     public getObsidianRtlSetting(): TextDirection {
         return activeDocument.body.hasClass("mod-rtl") ? TextDirection.Rtl : TextDirection.Ltr;
     }
 
-    /**
-     * Called when the OSR app core's data has changed.
-     *
-     * Anything that needs to be updated in the UI because of this change should be done here.
-     */
     private async onOsrVaultDataChanged() {
         await this.uiManager.updateStatusBar();
         if (this.dataManager.data.settings.enableNoteReviewPaneOnStartup) {
