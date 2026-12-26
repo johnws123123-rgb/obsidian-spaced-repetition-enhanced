@@ -21,14 +21,14 @@ jobs:
           node-version: "20"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Build plugin
         run: node esbuild.config.mjs production
 
       - name: Read version from manifest.json
         id: version
-        run: echo "VERSION=1.15.6" >> 
+        run: echo "VERSION=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
