@@ -76,7 +76,43 @@ function hasEmptyAnswer(cardType: CardType, cardText: string, options: ParserOpt
     return textLines.slice(separatorIdx + 1).every((line) => line.trim().length === 0);
 }
 
+
+const IGNORE_TABLE_MARKER_REGEX = /^%%\s*(?:skip|!|x)\s*%%$/i;
+const TABLE_SEPARATOR_REGEX = /^\s*\|?[\s:-]+\|[\s|:-]*$/;
+
+function stripIgnoredTables(rawText: string): string {
+    const lines = rawText.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (!IGNORE_TABLE_MARKER_REGEX.test(lines[i].trim())) continue;
+
+        let tableStart = -1;
+        for (let j = i + 1; j < lines.length && j <= i + 2; j++) {
+            const trimmed = lines[j].trim();
+            if (trimmed === "") continue;
+            if (trimmed.includes("|") && j + 1 < lines.length && TABLE_SEPARATOR_REGEX.test(lines[j + 1])) {
+                tableStart = j;
+            }
+            break;
+        }
+
+        if (tableStart !== -1) {
+            lines[i] = "";
+            let k = tableStart;
+            while (k < lines.length && lines[k].trim() !== "" && lines[k].includes("|")) {
+                lines[k] = "";
+                k++;
+            }
+            if (k < lines.length && /^<!--SR:.*-->$/.test(lines[k].trim())) {
+                lines[k] = "";
+            }
+            i = k - 1;
+        }
+    }
+    return lines.join("\n");
+}
+
 export function parse(text: string, options: ParserOptions): ParsedQuestionInfo[] {
+    text = stripIgnoredTables(text);
     if (debugParser) {
         console.log("Text to parse:\n<<<" + text + ">>>");
     }

@@ -25,6 +25,7 @@ While the original plugin provides a solid spaced repetition foundation, heavy d
 
 ### 1. Seamless Table-to-Card & Occlusion Engine
 
+- **Table Exclusion (`%%skip%%` / `%%!%%`)**: Place `%%skip%%` or `%%!%%` directly above any Markdown table to exclude layout or reference tables from generating flashcards.
 - **Native Markdown Table Flashcards**: Automatically converts standard Markdown tables into individual row-column Q&A cards without altering your note formatting. Both row and column headers remain visible upon flipping for clear context.
 - **Contextual Table Clustering**: During random review sessions, the scheduler prioritizes completing all due cards within the current table before jumping to another topic, preserving clinical and conceptual continuity.
 - **Image Occlusion Support**: Supports interactive multi-box image masking via coordinate comments directly inside your notes.
