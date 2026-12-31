@@ -1,4 +1,4 @@
-﻿/* eslint-disable no-restricted-syntax, no-restricted-imports, camelcase, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unused-vars */
+/* eslint-disable no-restricted-syntax, no-restricted-imports, camelcase, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unused-vars */
 import moment from "moment";
 import { App, Notice, Platform, requestUrl, TFile } from "obsidian";
 
@@ -34,6 +34,8 @@ export class CardContainer {
     private clozeInputs: NodeListOf<HTMLInputElement> | null = null;
     private clozeAnswers: NodeListOf<HTMLElement> | null = null;
     private _lastTypedAnswer = "";
+    private _currentDeckName = "Default";
+    private _isMilestoneShowing = false;
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
     private skipCardHandler: () => void;
@@ -128,7 +130,22 @@ export class CardContainer {
         this.app = app;
         this.plugin = plugin;
         this.cardState = CardState.Closed;
-        this.processReviewHandler = processReviewHandler;
+                this.processReviewHandler = async (response: ReviewResponse) => {
+            if (this._isMilestoneShowing) return;
+            const hit60Min = this.plugin.studyTimerManager
+                ? await this.plugin.studyTimerManager.commitCard(this._currentDeckName)
+                : false;
+            if (hit60Min && this.plugin.studyTimerManager) {
+                this._isMilestoneShowing = true;
+                this.response.hideAllButtons();
+                this.plugin.studyTimerManager.renderMilestoneScreen(this.content, async () => {
+                    this._isMilestoneShowing = false;
+                    await processReviewHandler(response);
+                });
+                return;
+            }
+            await processReviewHandler(response);
+        };
         this.skipCardHandler = skipCardHandler;
         this.showAnswerHandler = showAnswerHandler;
         this.jumpToCardHandler = jumpToCurrentCardHandler;
@@ -183,6 +200,7 @@ export class CardContainer {
     }
 
     closeSession(): void {
+        this.plugin.studyTimerManager?.stopTick();
         if (this.view.hasClass("sr-is-hidden")) {
             return;
         }
@@ -207,6 +225,7 @@ export class CardContainer {
         this.toolbar.setResetButtonDisabled(true);
         this.cardState = sessionData.cardData.currentCardState;
         this._updateInfoBar(sessionData, settings.flashcardCardOrder);
+        this.plugin.studyTimerManager?.startCard(this.toolbar.timerEl);
         await this.drawCardFrontContent(sessionData, settings);
         this.response.resetResponseButtons();
         this._setupClozeInputListeners();
@@ -679,6 +698,7 @@ export class CardContainer {
     }
 
     private _updateInfoBar(sessionData: any, flashcardCardOrder: string): void {
+        if (sessionData?.deckData?.currentDeck?.deckName) { this._currentDeckName = sessionData.deckData.currentDeck.deckName; }
         if (sessionData.deckData.chosenDeck === null || sessionData.deckData.currentDeck === null)
             return;
         this.toolbar.updateInfo(

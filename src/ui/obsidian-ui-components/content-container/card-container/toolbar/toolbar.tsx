@@ -16,6 +16,7 @@ import EmulatedPlatform from "src/utils/platform-detector";
 export default class CardToolbarComponent {
     private toolbar: HTMLDivElement;
     private infoSection: DeckInfoComponent;
+    public timerEl: HTMLSpanElement;
     private resetButton: ResetButtonComponent;
     private extendedMenuButton: CardMenuButtonComponent;
     private shortMenuButton: CardMenuButtonComponent;
@@ -49,6 +50,7 @@ export default class CardToolbarComponent {
         centerSpacer.addClass("sr-center-spacer");
 
         this.infoSection = new DeckInfoComponent(this.toolbar);
+        this.timerEl = this.toolbar.createSpan({ cls: "sr-card-timer", text: "00:00" });
 
         this.toolbar.createDiv().addClass("sr-flex-spacer");
 

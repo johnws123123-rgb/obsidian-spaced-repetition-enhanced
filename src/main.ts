@@ -1,4 +1,5 @@
-﻿import * as fs from "fs";
+import { DailyStudyTimeRecord, StudyTimerManager } from "src/StudyTimerManager";
+import * as fs from "fs";
 import * as path from "path";
 import { FileSystemAdapter, Notice, Plugin } from "obsidian";
 
@@ -25,6 +26,7 @@ export default class SRPlugin extends Plugin {
     private _commandManager: CommandManager | null = null;
     private _reminderManager: ReminderManager | null = null;
     public isInitialized: boolean = false;
+    public studyTimerManager!: StudyTimerManager;
     private _isCoreLoaded: boolean = false;
     private _coreLoadPromise: Promise<void> | null = null;
     private _noteReviewQueue: NoteReviewQueue | null = null;
@@ -72,8 +74,15 @@ export default class SRPlugin extends Plugin {
         try {
             this.ensureTranscribeScript();
 
-            const pluginDataManager = new PluginDataManager(this);
+                        const pluginDataManager = new PluginDataManager(this);
             await pluginDataManager.loadData();
+            this.studyTimerManager = new StudyTimerManager(
+                pluginDataManager.pluginData.dailyStudyTime,
+                async (record: DailyStudyTimeRecord) => {
+                    pluginDataManager.pluginData.dailyStudyTime = record;
+                    await pluginDataManager.savePluginData();
+                }
+            );
 
             const settingsManager = new SettingsManager(
                 pluginDataManager.pluginData.settings,
@@ -171,6 +180,7 @@ export default class SRPlugin extends Plugin {
     }
 
     onunload(): void {
+        if (this.studyTimerManager) this.studyTimerManager.stopTick();
         this.reminderManager.stopReviewReminders();
         this.app.workspace.getLeavesOfType(REVIEW_QUEUE_VIEW_TYPE).forEach((leaf) => leaf.detach());
         this.uiManager.destroy();

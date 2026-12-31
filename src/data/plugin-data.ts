@@ -1,3 +1,4 @@
+import { DailyStudyTimeRecord } from "src/StudyTimerManager";
 import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { ISerializedFSRSScheduleData } from "src/scheduling/algorithms/fsrs/serialized-schedule-data";
@@ -28,6 +29,7 @@ export interface PluginData {
     buryList: string[];
     historyDeck: string | null;
     scheduleData: ISerializedScheduleData;
+    dailyStudyTime?: DailyStudyTimeRecord;
 }
 
 export const DEFAULT_DATA: PluginData = {
