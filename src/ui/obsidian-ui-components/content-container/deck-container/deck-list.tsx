@@ -1,4 +1,4 @@
-﻿import "src/ui/obsidian-ui-components/content-container/deck-container/deck-list.css";
+import "src/ui/obsidian-ui-components/content-container/deck-container/deck-list.css";
 import { setIcon } from "obsidian";
 
 import { Deck } from "src/data/data-structures/deck/deck";
@@ -109,11 +109,19 @@ export default class DeckListComponent {
         this.heatmapContainer.empty();
 
         let logs: Record<string, number> = {};
+        let timeLogs: Record<string, number> = {};
         try {
             const raw = window.localStorage.getItem("sr-review-logs");
             if (raw) logs = JSON.parse(raw);
             try {
                 const appAny = (window as any).app;
+                const memHistory = appAny?.plugins?.plugins?.["obsidian-spaced-repetition"]?.dataManager?.pluginData?.studyTimeHistory;
+                if (memHistory) {
+                    for (const [k, v] of Object.entries(memHistory) as [string, any][]) {
+                        const wSec = typeof v?.totalWeightedSeconds === "number" ? v.totalWeightedSeconds : 0;
+                        timeLogs[k] = Math.max(timeLogs[k] || 0, Math.round(wSec / 60));
+                    }
+                }
                 const fs = (window as any).require("fs");
                 const path = (window as any).require("path");
                 const base = appAny.vault.adapter.getBasePath();
@@ -128,6 +136,12 @@ export default class DeckListComponent {
                         if (d?.reviewHeatmap) {
                             for (const [k, v] of Object.entries(d.reviewHeatmap)) {
                                 logs[k] = Math.max(logs[k] || 0, Number(v) || 0);
+                            }
+                        }
+                        if (d?.studyTimeHistory) {
+                            for (const [k, v] of Object.entries(d.studyTimeHistory) as [string, any][]) {
+                                const wSec = typeof v?.totalWeightedSeconds === "number" ? v.totalWeightedSeconds : 0;
+                                timeLogs[k] = Math.max(timeLogs[k] || 0, Math.round(wSec / 60));
                             }
                         }
                     }
@@ -166,7 +180,7 @@ export default class DeckListComponent {
                 d.getDate(),
             ).padStart(2, "0")}`;
 
-        const today = new Date();
+        const today = new Date(Date.now() - 2 * 3600 * 1000);
         today.setHours(0, 0, 0, 0);
         const todayStr = formatDate(today);
 
@@ -234,9 +248,10 @@ export default class DeckListComponent {
         });
 
         const statsEl = header.createDiv("sr-heatmap-stats");
+        const todayMins = timeLogs[todayStr] || 0;
         statsEl.appendText("今日: ");
-        statsEl.createEl("b", { text: String(logs[todayStr] || 0) });
-        statsEl.appendText(" 張 ｜ 連續: ");
+        statsEl.createEl("b", { text: todayMins > 0 ? `${logs[todayStr] || 0} 張 (${todayMins}m)` : `${logs[todayStr] || 0} 張` });
+        statsEl.appendText(" ｜ 連續: ");
         statsEl.createEl("b", { text: String(currentStreak) });
                 statsEl.appendText(" 天 ｜ 最長: ");
         statsEl.createEl("b", { text: String(longestStreak) });
@@ -253,19 +268,29 @@ export default class DeckListComponent {
             for (let d = 0; d < 7; d++) {
                 const dStr = formatDate(cursor);
                 const count = logs[dStr] || 0;
+                const mins = timeLogs[dStr] || 0;
                 const cell = col.createDiv("sr-heatmap-cell");
                 if (cursor.getTime() > today.getTime()) {
                     cell.setCssProps({ opacity: "0.15" });
                 } else {
-                    let level = 0;
-                    if (count >= 50) level = 4;
-                    else if (count >= 25) level = 3;
-                    else if (count >= 10) level = 2;
-                    else if (count >= 1) level = 1;
+                    let cardLevel = 0;
+                    if (count >= 50) cardLevel = 4;
+                    else if (count >= 25) cardLevel = 3;
+                    else if (count >= 10) cardLevel = 2;
+                    else if (count >= 1) cardLevel = 1;
+
+                    let timeLevel = 0;
+                    if (mins >= 60) timeLevel = 4;
+                    else if (mins >= 35) timeLevel = 3;
+                    else if (mins >= 15) timeLevel = 2;
+                    else if (mins > 0) timeLevel = 1;
+
+                    const level = Math.max(cardLevel, timeLevel);
                     cell.addClass(`sr-level-${level}`);
                 }
-                cell.setAttribute("aria-label", `${dStr}: ${count} 張卡片`);
-                cell.title = `${dStr}: ${count} 張卡片`;
+                const tipText = mins > 0 ? `${dStr}: ${count} 張卡片 (${mins}m)` : `${dStr}: ${count} 張卡片`;
+                cell.setAttribute("aria-label", tipText);
+                cell.title = tipText;
                 cursor.setDate(cursor.getDate() + 1);
             }
         }
