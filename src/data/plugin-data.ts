@@ -29,6 +29,7 @@ export interface PluginData {
     buryList: string[];
     historyDeck: string | null;
     scheduleData: ISerializedScheduleData;
+    studyTimeHistory?: StudyTimeHistoryMap;
     dailyStudyTime?: DailyStudyTimeRecord;
 }
 

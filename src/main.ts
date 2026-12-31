@@ -85,8 +85,6 @@ export default class SRPlugin extends Plugin {
                     await pluginDataManager.savePluginData();
                 }
             );
-                }
-            );
 
             const settingsManager = new SettingsManager(
                 pluginDataManager.pluginData.settings,
