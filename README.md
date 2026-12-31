@@ -53,6 +53,14 @@ While the original plugin provides a solid spaced repetition foundation, heavy d
 
 ---
 
+### 5. Hyperfocus-Safe Study Timer & Weighted Time Ledger (v1.16.10)
+
+- **Low-Distraction Per-Card Stopwatch**: Displays a subtle, focus-aware timer in the card toolbar that automatically pauses when switching tabs or windows. Remains dim for the first 3 minutes, shifts to warm amber past 3:00, caps single-card duration at 10 minutes (`10:00+`) to prevent AFK inflation, and credits a **20-second minimum floor** per reviewed card so fast recall is fairly rewarded.
+- **60-Minute Non-Blocking Break Milestone**: Tracks continuous active study across short interruptions (< 10 min gap) and presents a non-blocking summary screen at every 60-minute mark with deck-by-deck time breakdowns and a single-key (`Enter` / `Space`) resume.
+- **Permanent Weighted History Ledger (`studyTimeHistory`)**: Persists daily actual and weighted study seconds in `data.json` using a **2:00 AM logical day boundary**. Automatically reads each note's YAML `weight` property (defaults to `1`, uncapped) to reflect clinical reasoning difficulty.
+- **Time-Blended Review Heatmap**: Factors weighted study minutes alongside card counts when shading heatmap cells (`60+` weighted mins = full Level 4 green) and displays weighted minutes in both header stats and cell tooltips.
+- **Cross-Plugin Sync with Time Bank**: Exposes `studyTimeHistory` for seamless integration with [Time Bank & Rank Tracker](https://github.com/johnws123123-rgb/obsidian-time-bank-tracker), automatically converting weighted review minutes into daily TU without manual checklist logging.
+
 ## Optional Add-On: Offline Voice Recall & Local Ollama AI (v1.16.5)
 
 > **Note:** This experimental module is designed for personal local setups and requires external Python and Ollama dependencies. Standard typing verification works out of the box without these steps.
