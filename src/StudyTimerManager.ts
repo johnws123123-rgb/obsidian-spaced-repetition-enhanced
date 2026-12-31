@@ -1,10 +1,14 @@
 export interface DailyStudyTimeRecord {
     logicalDate: string;
     deckSeconds: Record<string, number>;
+    weightedDeckSeconds: Record<string, number>;
+    totalWeightedSeconds: number;
     continuousSeconds: number;
     nextMilestoneSeconds: number;
     lastActiveTimestamp: number;
 }
+
+export type StudyTimeHistoryMap = Record<string, DailyStudyTimeRecord>;
 
 const LOGICAL_DAY_OFFSET_HOURS = 2;
 const WARN_THRESHOLD_SEC = 180;
@@ -20,19 +24,31 @@ const HEALTH_PROMPTS = [
 ];
 
 export class StudyTimerManager {
-    private record: DailyStudyTimeRecord;
-    private saveCallback: (record: DailyStudyTimeRecord) => Promise<void>;
+    private history: StudyTimeHistoryMap;
+    private saveCallback: (history: StudyTimeHistoryMap, todayRecord: DailyStudyTimeRecord) => Promise<void>;
     private cardStartMs: number | null = null;
     private accumulatedCardMs = 0;
     private tickInterval: number | null = null;
     private timerEl: HTMLElement | null = null;
 
     constructor(
-        savedRecord: DailyStudyTimeRecord | undefined,
-        saveCallback: (record: DailyStudyTimeRecord) => Promise<void>
+        savedHistory: StudyTimeHistoryMap | undefined,
+        legacyDailyRecord: DailyStudyTimeRecord | undefined,
+        saveCallback: (history: StudyTimeHistoryMap, todayRecord: DailyStudyTimeRecord) => Promise<void>
     ) {
         this.saveCallback = saveCallback;
-        this.record = this.normalizeRecord(savedRecord);
+        this.history = savedHistory ? { ...savedHistory } : {};
+
+        // 無縫遷移舊版單日紀錄至永久歷史帳本
+        if (legacyDailyRecord && legacyDailyRecord.logicalDate && !this.history[legacyDailyRecord.logicalDate]) {
+            const rawSum = Object.values(legacyDailyRecord.deckSeconds || {}).reduce((a, b) => a + b, 0);
+            this.history[legacyDailyRecord.logicalDate] = {
+                ...legacyDailyRecord,
+                weightedDeckSeconds: legacyDailyRecord.weightedDeckSeconds || { ...legacyDailyRecord.deckSeconds },
+                totalWeightedSeconds: legacyDailyRecord.totalWeightedSeconds ?? rawSum,
+            };
+        }
+        this.ensureTodayRecord();
     }
 
     public static getLogicalDateKey(nowMs: number = Date.now()): string {
@@ -43,23 +59,46 @@ export class StudyTimerManager {
         return `${y}-${m}-${d}`;
     }
 
-    private normalizeRecord(saved?: DailyStudyTimeRecord): DailyStudyTimeRecord {
+    private ensureTodayRecord(): DailyStudyTimeRecord {
         const now = Date.now();
         const todayKey = StudyTimerManager.getLogicalDateKey(now);
-        if (!saved || saved.logicalDate !== todayKey) {
-            return {
+        let rec = this.history[todayKey];
+
+        if (!rec) {
+            rec = {
                 logicalDate: todayKey,
                 deckSeconds: {},
+                weightedDeckSeconds: {},
+                totalWeightedSeconds: 0,
                 continuousSeconds: 0,
                 nextMilestoneSeconds: MILESTONE_STEP_SEC,
                 lastActiveTimestamp: now,
             };
+            this.history[todayKey] = rec;
+            return rec;
         }
-        if (now - saved.lastActiveTimestamp >= IDLE_RESET_MS) {
-            saved.continuousSeconds = 0;
-            saved.nextMilestoneSeconds = MILESTONE_STEP_SEC;
+
+        if (!rec.weightedDeckSeconds) {
+            rec.weightedDeckSeconds = { ...rec.deckSeconds };
         }
-        return saved;
+        if (typeof rec.totalWeightedSeconds !== "number") {
+            rec.totalWeightedSeconds = Object.values(rec.weightedDeckSeconds).reduce((a, b) => a + b, 0);
+        }
+
+        if (now - rec.lastActiveTimestamp >= IDLE_RESET_MS) {
+            rec.continuousSeconds = 0;
+            rec.nextMilestoneSeconds = MILESTONE_STEP_SEC;
+        }
+
+        return rec;
+    }
+
+    public getTodayRecord(): DailyStudyTimeRecord {
+        return this.ensureTodayRecord();
+    }
+
+    public getHistory(): StudyTimeHistoryMap {
+        return this.history;
     }
 
     private handleFocus = (): void => {
@@ -79,7 +118,7 @@ export class StudyTimerManager {
 
     public startCard(displayEl?: HTMLElement): void {
         this.stopTick();
-        this.record = this.normalizeRecord(this.record);
+        this.ensureTodayRecord();
         this.accumulatedCardMs = 0;
         this.cardStartMs = document.hasFocus() ? Date.now() : null;
 
@@ -111,33 +150,39 @@ export class StudyTimerManager {
         return Math.min(rawSec, MAX_CARD_SEC);
     }
 
-    public async commitCard(deckName: string): Promise<boolean> {
+    public async commitCard(deckName: string, noteWeight = 1): Promise<boolean> {
         this.stopTick();
         const now = Date.now();
-        this.record = this.normalizeRecord(this.record);
+        const rec = this.ensureTodayRecord();
+
         const elapsedSec = this.getCurrentCardSeconds();
+        const validWeight = Number.isFinite(noteWeight) && noteWeight > 0 ? noteWeight : 1;
+        const weightedSec = Math.round(elapsedSec * validWeight * 100) / 100;
         const cleanDeck = deckName || "Default";
 
-        this.record.deckSeconds[cleanDeck] = (this.record.deckSeconds[cleanDeck] || 0) + elapsedSec;
-        this.record.continuousSeconds += elapsedSec;
-        this.record.lastActiveTimestamp = now;
+        rec.deckSeconds[cleanDeck] = (rec.deckSeconds[cleanDeck] || 0) + elapsedSec;
+        rec.weightedDeckSeconds[cleanDeck] = Math.round(((rec.weightedDeckSeconds[cleanDeck] || 0) + weightedSec) * 100) / 100;
+        rec.totalWeightedSeconds = Math.round((rec.totalWeightedSeconds + weightedSec) * 100) / 100;
+        rec.continuousSeconds += elapsedSec;
+        rec.lastActiveTimestamp = now;
 
         let hitMilestone = false;
-        if (this.record.continuousSeconds >= this.record.nextMilestoneSeconds) {
+        if (rec.continuousSeconds >= rec.nextMilestoneSeconds) {
             hitMilestone = true;
-            while (this.record.nextMilestoneSeconds <= this.record.continuousSeconds) {
-                this.record.nextMilestoneSeconds += MILESTONE_STEP_SEC;
+            while (rec.nextMilestoneSeconds <= rec.continuousSeconds) {
+                rec.nextMilestoneSeconds += MILESTONE_STEP_SEC;
             }
         }
 
-        await this.saveCallback(this.record);
+        await this.saveCallback(this.history, rec);
         return hitMilestone;
     }
 
     public renderMilestoneScreen(containerEl: HTMLElement, onContinue: () => void): void {
         containerEl.empty();
+        const rec = this.ensureTodayRecord();
         const wrapper = containerEl.createDiv({ cls: "sr-milestone-container" });
-        const mins = Math.floor(this.record.continuousSeconds / 60);
+        const mins = Math.floor(rec.continuousSeconds / 60);
         wrapper.createEl("h2", { text: `你已連續學習 ${mins} 分鐘` });
 
         const prompt = HEALTH_PROMPTS[Math.floor(Math.random() * HEALTH_PROMPTS.length)];
@@ -148,14 +193,18 @@ export class StudyTimerManager {
         const list = statsBox.createEl("ul");
         let totalTodaySec = 0;
 
-        for (const [deck, sec] of Object.entries(this.record.deckSeconds)) {
+        for (const [deck, sec] of Object.entries(rec.deckSeconds)) {
             totalTodaySec += sec;
             const dMins = Math.floor(sec / 60);
-            list.createEl("li", { text: `${deck}：${dMins} 分鐘` });
+            const wSec = rec.weightedDeckSeconds[deck] ?? sec;
+            const wMins = Math.round((wSec / 60) * 10) / 10;
+            const weightTag = Math.abs(wSec - sec) >= 1 ? `（加權 ${wMins} 分鐘）` : "";
+            list.createEl("li", { text: `${deck}：${dMins} 分鐘${weightTag}` });
         }
 
+        const totalWMins = Math.round((rec.totalWeightedSeconds / 60) * 10) / 10;
         statsBox.createEl("p", {
-            text: `今日總計：${Math.floor(totalTodaySec / 60)} 分鐘`,
+            text: `今日實際：${Math.floor(totalTodaySec / 60)} 分鐘 ｜ 加權累計：${totalWMins} 分鐘`,
             cls: "sr-milestone-total"
         });
 

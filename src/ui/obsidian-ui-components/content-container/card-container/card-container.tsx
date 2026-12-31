@@ -35,6 +35,7 @@ export class CardContainer {
     private clozeAnswers: NodeListOf<HTMLElement> | null = null;
     private _lastTypedAnswer = "";
     private _currentDeckName = "Default";
+    private _currentCardWeight = 1;
     private _isMilestoneShowing = false;
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
@@ -133,7 +134,7 @@ export class CardContainer {
                 this.processReviewHandler = async (response: ReviewResponse) => {
             if (this._isMilestoneShowing) return;
             const hit60Min = this.plugin.studyTimerManager
-                ? await this.plugin.studyTimerManager.commitCard(this._currentDeckName)
+                ? await this.plugin.studyTimerManager.commitCard(this._currentDeckName, this._currentCardWeight)
                 : false;
             if (hit60Min && this.plugin.studyTimerManager) {
                 this._isMilestoneShowing = true;
@@ -699,6 +700,10 @@ export class CardContainer {
 
     private _updateInfoBar(sessionData: any, flashcardCardOrder: string): void {
         if (sessionData?.deckData?.currentDeck?.deckName) { this._currentDeckName = sessionData.deckData.currentDeck.deckName; }
+        const notePath = sessionData?.currentNote?.filePath;
+        const rawWeight = notePath ? this.app.metadataCache.getCache(notePath)?.frontmatter?.weight : undefined;
+        const parsedWeight = Number(rawWeight);
+        this._currentCardWeight = Number.isFinite(parsedWeight) && parsedWeight > 0 ? parsedWeight : 1;
         if (sessionData.deckData.chosenDeck === null || sessionData.deckData.currentDeck === null)
             return;
         this.toolbar.updateInfo(

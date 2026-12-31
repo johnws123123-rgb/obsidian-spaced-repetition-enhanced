@@ -1,4 +1,4 @@
-import { DailyStudyTimeRecord } from "src/StudyTimerManager";
+import { DailyStudyTimeRecord, StudyTimeHistoryMap } from "src/StudyTimerManager";
 import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { ISerializedFSRSScheduleData } from "src/scheduling/algorithms/fsrs/serialized-schedule-data";

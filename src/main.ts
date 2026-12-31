@@ -1,4 +1,4 @@
-import { DailyStudyTimeRecord, StudyTimerManager } from "src/StudyTimerManager";
+import { DailyStudyTimeRecord, StudyTimeHistoryMap, StudyTimerManager } from "src/StudyTimerManager";
 import * as fs from "fs";
 import * as path from "path";
 import { FileSystemAdapter, Notice, Plugin } from "obsidian";
@@ -77,10 +77,14 @@ export default class SRPlugin extends Plugin {
                         const pluginDataManager = new PluginDataManager(this);
             await pluginDataManager.loadData();
             this.studyTimerManager = new StudyTimerManager(
+                pluginDataManager.pluginData.studyTimeHistory,
                 pluginDataManager.pluginData.dailyStudyTime,
-                async (record: DailyStudyTimeRecord) => {
-                    pluginDataManager.pluginData.dailyStudyTime = record;
+                async (history: StudyTimeHistoryMap, todayRecord: DailyStudyTimeRecord) => {
+                    pluginDataManager.pluginData.studyTimeHistory = history;
+                    pluginDataManager.pluginData.dailyStudyTime = todayRecord;
                     await pluginDataManager.savePluginData();
+                }
+            );
                 }
             );
 
