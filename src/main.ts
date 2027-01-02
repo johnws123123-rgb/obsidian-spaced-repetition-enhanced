@@ -78,6 +78,7 @@ export default class SRPlugin extends Plugin {
             if (this.studyTimerManager) {
                 this.studyTimerManager.syncHistoryFromDisk(pdm.pluginData.studyTimeHistory);
             }
+            this.app.workspace.trigger("sr-enhanced:external-data-merged");
         } catch (error) {
             console.warn("SRPlugin: Failed to merge external settings change", error);
         }
