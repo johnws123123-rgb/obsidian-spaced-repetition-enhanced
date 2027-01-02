@@ -255,3 +255,9 @@ This is where marking a note for review comes in handy.
   </tr>
     </tbody>
 </table>
+
+## 🔄 Multi-Device Sync & Data Integrity (v1.16.10 – v1.16.12)
+
+- **Atomic Mutex Queue & In-Place Merge**: Serializes all `saveData()` and `onExternalSettingsChange()` operations via a Promise mutex queue, merging `reviewHeatmap`, `studyTimeHistory` (per-deck raw & weighted seconds), and `scheduleData` (per-card timestamps) in-place without breaking object references.
+- **2:00 AM Logical Rollover & Dual Persistence**: Synchronizes `localStorage["sr-review-logs"]` bidirectionally with `data.json` (`reviewHeatmap`) using a 2:00 AM logical day boundary.
+- **Cross-Plugin Event Bus**: Emits `sr-enhanced:external-data-merged` on the Obsidian workspace whenever external sync data arrives, allowing companion plugins (such as Time Bank Tracker) to immediately recalculate daily TU without manual file edits.
