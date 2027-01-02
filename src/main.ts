@@ -70,6 +70,19 @@ export default class SRPlugin extends Plugin {
         await this._coreLoadPromise;
     }
 
+        async onExternalSettingsChange(): Promise<void> {
+        try {
+            const pdm = (this as any).dataManager?.pluginDataManager || (this as any)._dataManager?.pluginDataManager;
+            if (!pdm || !pdm.isLoaded) return;
+            await pdm.mergeExternalChanges();
+            if (this.studyTimerManager) {
+                this.studyTimerManager.syncHistoryFromDisk(pdm.pluginData.studyTimeHistory);
+            }
+        } catch (error) {
+            console.warn("SRPlugin: Failed to merge external settings change", error);
+        }
+    }
+
     async onload(): Promise<void> {
         try {
             this.ensureTranscribeScript();

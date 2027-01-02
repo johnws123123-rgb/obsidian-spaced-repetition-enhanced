@@ -51,6 +51,12 @@ export class StudyTimerManager {
         this.ensureTodayRecord();
     }
 
+        public syncHistoryFromDisk(mergedHistory: StudyTimeHistoryMap | undefined): void {
+        if (!mergedHistory) return;
+        this.history = { ...mergedHistory };
+        this.ensureTodayRecord();
+    }
+
     public static getLogicalDateKey(nowMs: number = Date.now()): string {
         const shifted = new Date(nowMs - LOGICAL_DAY_OFFSET_HOURS * 3600 * 1000);
         const y = shifted.getFullYear();

@@ -9,11 +9,6 @@ export interface ISerializedScheduleEntry {
     scheduleData: ISerializedFSRSScheduleData | ISerializedSM2ScheduleData;
 }
 
-/**
- * Represents the schedule data stored in the plugin data.
- *
- * @interface ISerializedScheduleData
- */
 export interface ISerializedScheduleData {
     version: number;
     noteSchedules: Record<string, ISerializedScheduleEntry | null>;
@@ -23,12 +18,10 @@ export interface ISerializedScheduleData {
 export interface PluginData {
     settings: SRSettings;
     buryDate: string;
-    // hashes of card texts
-    // should work as long as user doesn't modify card's text
-    // which covers most of the cases
     buryList: string[];
     historyDeck: string | null;
     scheduleData: ISerializedScheduleData;
+    reviewHeatmap?: Record<string, number>;
     studyTimeHistory?: StudyTimeHistoryMap;
     dailyStudyTime?: DailyStudyTimeRecord;
 }
@@ -43,4 +36,6 @@ export const DEFAULT_DATA: PluginData = {
         noteSchedules: {},
         cardSchedules: {},
     },
+    reviewHeatmap: {},
+    studyTimeHistory: {},
 };
