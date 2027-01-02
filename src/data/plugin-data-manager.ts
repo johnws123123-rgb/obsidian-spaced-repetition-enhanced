@@ -44,6 +44,22 @@ export class PluginDataManager {
         if (!this._pluginData.studyTimeHistory) this._pluginData.studyTimeHistory = {};
 
         setDebugParser(this._pluginData.settings.showParserDebugMessages);
+        try {
+            const rawLogs = window.localStorage.getItem("sr-review-logs");
+            const localLogs: Record<string, number> = rawLogs ? JSON.parse(rawLogs) : {};
+            let needSave = false;
+            for (const [d, cnt] of Object.entries(this._pluginData.reviewHeatmap || {})) {
+                if (Number(cnt) > Number(localLogs[d] || 0)) localLogs[d] = Number(cnt);
+            }
+            for (const [d, cnt] of Object.entries(localLogs)) {
+                if (Number(cnt) > Number(this._pluginData.reviewHeatmap?.[d] || 0)) {
+                    this._pluginData.reviewHeatmap![d] = Number(cnt);
+                    needSave = true;
+                }
+            }
+            window.localStorage.setItem("sr-review-logs", JSON.stringify(localLogs));
+            if (needSave) void this.savePluginData();
+        } catch (e) {}
     }
 
     private mergeData(diskData: Partial<PluginData>, memData: PluginData): PluginData {
@@ -125,14 +141,47 @@ export class PluginDataManager {
             cardSchedules: mergedCardSchedules,
         };
 
-        return {
-            ...DEFAULT_DATA,
-            ...diskData,
-            ...memData,
-            scheduleData: mergedScheduleData,
-            reviewHeatmap: mergedHeatmap,
-            studyTimeHistory: mergedTime,
-        };
+        try {
+            const rawLogs = window.localStorage.getItem("sr-review-logs");
+            const localLogs: Record<string, number> = rawLogs ? JSON.parse(rawLogs) : {};
+            let changed = false;
+            for (const [d, cnt] of Object.entries(mergedHeatmap)) {
+                const maxVal = Math.max(Number(localLogs[d] || 0), Number(cnt || 0));
+                if (maxVal > Number(localLogs[d] || 0)) {
+                    localLogs[d] = maxVal;
+                    mergedHeatmap[d] = maxVal;
+                    changed = true;
+                }
+            }
+            if (changed) {
+                window.localStorage.setItem("sr-review-logs", JSON.stringify(localLogs));
+            }
+        } catch (e) {
+            console.warn("[SR-Enhanced] localStorage sync warning:", e);
+        }
+
+        if (!memData.reviewHeatmap) memData.reviewHeatmap = {};
+        Object.assign(memData.reviewHeatmap, mergedHeatmap);
+
+        if (!memData.studyTimeHistory) memData.studyTimeHistory = {};
+        Object.assign(memData.studyTimeHistory, mergedTime);
+
+        if (!memData.scheduleData) {
+            memData.scheduleData = mergedScheduleData;
+        } else {
+            memData.scheduleData.version = mergedScheduleData.version;
+            if (!memData.scheduleData.noteSchedules) memData.scheduleData.noteSchedules = {};
+            Object.assign(memData.scheduleData.noteSchedules, mergedScheduleData.noteSchedules);
+            if (!memData.scheduleData.cardSchedules) memData.scheduleData.cardSchedules = {};
+            Object.assign(memData.scheduleData.cardSchedules, mergedScheduleData.cardSchedules);
+        }
+
+        const { scheduleData: _ds, reviewHeatmap: _dh, studyTimeHistory: _dt, settings: _dset, ...cleanDefault } = DEFAULT_DATA as any;
+        const { scheduleData: _s, reviewHeatmap: _h, studyTimeHistory: _t, settings: _set, ...otherDisk } = diskData as any;
+        const { scheduleData: _ms, reviewHeatmap: _mh, studyTimeHistory: _mt, settings: _mset, ...otherMem } = memData as any;
+        Object.assign(memData, cleanDefault, otherDisk, otherMem);
+
+        return memData;
     }
 
     async mergeExternalChanges(): Promise<void> {

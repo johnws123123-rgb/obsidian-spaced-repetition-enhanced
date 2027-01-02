@@ -1,3 +1,4 @@
+import { StudyTimerManager } from "src/StudyTimerManager";
 import { Notice } from "obsidian";
 
 import { TICKS_PER_DAY } from "src/data/constants";
@@ -252,15 +253,23 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
 
     private recordReviewLog(): void {
         try {
-            const now = new Date();
-            const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-                2,
-                "0",
-            )}-${String(now.getDate()).padStart(2, "0")}`;
+            const dateStr = StudyTimerManager.getLogicalDateKey();
             const raw = window.localStorage.getItem("sr-review-logs");
             const logs: Record<string, number> = raw ? JSON.parse(raw) : {};
-            logs[dateStr] = (logs[dateStr] || 0) + 1;
+
+            const srPlugin = (window as any).app?.plugins?.plugins?.["obsidian-spaced-repetition"];
+            const pdm = srPlugin?.dataManager?.pluginDataManager || srPlugin?._dataManager?.pluginDataManager;
+            const diskCount = Number(pdm?.pluginData?.reviewHeatmap?.[dateStr] || 0);
+            const nextCount = Math.max(Number(logs[dateStr] || 0), diskCount) + 1;
+
+            logs[dateStr] = nextCount;
             window.localStorage.setItem("sr-review-logs", JSON.stringify(logs));
+
+            if (pdm && pdm.isLoaded) {
+                if (!pdm.pluginData.reviewHeatmap) pdm.pluginData.reviewHeatmap = {};
+                pdm.pluginData.reviewHeatmap[dateStr] = nextCount;
+                pdm.savePluginData().catch((err: any) => console.error("Failed to persist reviewHeatmap", err));
+            }
         } catch (e) {
             console.error("Failed to save review log", e);
         }
